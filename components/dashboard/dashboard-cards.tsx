@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 
 import IconTile, { type Tone } from "@/components/ui/icon-tile";
 import { ValveBrokenIcon, ValveIcon, ValveOffIcon, ValveOkIcon, type VamsIcon } from "@/components/ui/vams-icons";
@@ -10,11 +11,12 @@ import { EffectiveStatus, getEffectiveStatus } from "@/lib/valve-effective-statu
 
 type Props = {
   valves: ValveWithBranch[];
-  status: EffectiveStatus | "all";
-  onStatusChange: (status: EffectiveStatus | "all") => void;
+  /** สถานะที่ตารางละเอียดกำลังกรองอยู่ (null = ไม่ไฮไลต์การ์ดไหน) */
+  selected: string | null;
+  onSelect: (status: EffectiveStatus | "all") => void;
 };
 
-export default function DashboardCards({ valves, status, onStatusChange }: Props) {
+export default function DashboardCards({ valves, selected, onSelect }: Props) {
   const total = valves.length;
 
   const active = valves.filter((v) => getEffectiveStatus(v) === "ใช้งาน").length;
@@ -22,8 +24,6 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
   const broken = valves.filter((v) => getEffectiveStatus(v) === "ชำรุด").length;
 
   const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
-
-  const toggle = (value: EffectiveStatus) => onStatusChange(status === value ? "all" : value);
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -35,8 +35,8 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
         icon={ValveIcon}
         tone="blue"
         delay={0}
-        active={status === "all"}
-        onClick={() => onStatusChange("all")}
+        active={selected === "all"}
+        onClick={() => onSelect("all")}
       />
       <Card
         title="ใช้งาน"
@@ -46,8 +46,8 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
         icon={ValveOkIcon}
         tone="emerald"
         delay={80}
-        active={status === "ใช้งาน"}
-        onClick={() => toggle("ใช้งาน")}
+        active={selected === "ใช้งาน"}
+        onClick={() => onSelect("ใช้งาน")}
       />
       <Card
         title="ไม่ได้ใช้งาน"
@@ -57,8 +57,8 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
         icon={ValveOffIcon}
         tone="violet"
         delay={160}
-        active={status === "ไม่ได้ใช้งาน"}
-        onClick={() => toggle("ไม่ได้ใช้งาน")}
+        active={selected === "ไม่ได้ใช้งาน"}
+        onClick={() => onSelect("ไม่ได้ใช้งาน")}
       />
       <Card
         title="ชำรุด"
@@ -68,8 +68,8 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
         icon={ValveBrokenIcon}
         tone="red"
         delay={240}
-        active={status === "ชำรุด"}
-        onClick={() => toggle("ชำรุด")}
+        active={selected === "ชำรุด"}
+        onClick={() => onSelect("ชำรุด")}
       />
     </div>
   );
@@ -163,7 +163,10 @@ function Card({
       <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-black/25">
         <span className="block h-full rounded-full bg-linear-to-r from-white/70 to-white transition-[width] duration-700" style={{ width: `${percent}%` }} />
       </span>
-      <span className="relative mt-1.5 block text-[11px] font-semibold text-white/85">{sub}</span>
+      <span className="relative mt-1.5 flex items-center justify-between gap-1 text-[11px] font-semibold text-white/85">
+        {sub}
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2.75} />
+      </span>
     </button>
   );
 }

@@ -23,7 +23,7 @@ export default function ValveTable({ valves }: ValveTableProps) {
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full text-left text-sm">
+      <table className="w-full whitespace-nowrap text-left text-sm">
         <thead>
           <tr className="border-b border-border bg-surface-muted">
             <th className="px-4 py-2.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">รหัส</th>
