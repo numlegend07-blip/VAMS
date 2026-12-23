@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Loader2, Printer } from "lucide-react";
-import IconTile from "@/components/ui/icon-tile";
+import { Building2, Download, Loader2, Printer } from "lucide-react";
+
+import PageBanner, { bannerButton, bannerButtonPrimary, BANNER_COLORS } from "@/components/ui/page-banner";
+import Panel from "@/components/ui/panel";
 import { ReportIcon } from "@/components/ui/vams-icons";
+import { StatusBar, StatusLegend } from "@/components/charts/status-bar";
 
 import { Branch, ValveWithBranch } from "@/types";
 import { EffectiveStatus, getEffectiveStatus } from "@/lib/valve-effective-status";
@@ -28,7 +31,7 @@ const STATUS_COLUMNS: { key: EffectiveStatus; label: string }[] = [
 ];
 
 const today = () =>
-  new Date().toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+  new Date().toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Bangkok" });
 
 function pct(n: number, total: number) {
   return total > 0 ? Math.round((n / total) * 100) : 0;
@@ -122,74 +125,87 @@ export default function ReportsView({ valves, branches }: Props) {
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "สรุปรายสาขา");
-      XLSX.writeFile(wb, `รายงานสถานะวาล์วรายสาขา_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `รายงานสถานะวาล์วรายสาขา_${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date())}.xlsx`);
     } finally {
       setExporting(false);
     }
   }
 
+  const maxTotal = Math.max(0, ...summaries.map((s) => s.total));
+  const headClass = "px-3 py-3 text-[11px] font-bold text-muted-foreground";
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4.5 shadow-sm print:hidden sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <IconTile icon={ReportIcon} tone="emerald" className="h-12 w-12 rounded-2xl" iconClassName="h-9 w-9" />
-          <div>
-            <h1 className="text-[15px] font-extrabold text-foreground">รายงานสรุปสถานะวาล์วรายสาขา</h1>
-            <p className="text-[11px] text-muted-foreground">เขต 10 · ข้อมูล ณ วันที่ {generatedAt}</p>
-          </div>
-        </div>
+    <div className="mx-auto flex max-w-7xl flex-col gap-4">
+      <PageBanner
+        icon={ReportIcon}
+        tone="emerald"
+        title="รายงานสรุปสถานะวาล์วรายสาขา"
+        subtitle={`เขต 10 · ข้อมูล ณ วันที่ ${generatedAt}`}
+        className="print:hidden"
+        stats={[
+          { value: grandTotal.total, label: "วาล์วทั้งหมด", className: BANNER_COLORS.plain },
+          { value: grandTotal.ใช้งาน, label: "ใช้งานปกติ", className: BANNER_COLORS.green },
+          { value: grandTotal.ไม่ได้ใช้งาน, label: "ไม่ได้ใช้งาน", className: BANNER_COLORS.violet },
+          { value: grandTotal.ชำรุด, label: "ชำรุด", className: BANNER_COLORS.red },
+        ]}
+      >
+        <button type="button" onClick={handleExportExcel} disabled={exporting} className={bannerButton}>
+          {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" strokeWidth={2.25} />}
+          ส่งออก Excel
+        </button>
+        <button type="button" onClick={() => window.print()} className={bannerButtonPrimary}>
+          <Printer className="h-4 w-4" strokeWidth={2.25} />
+          พิมพ์ / บันทึกเป็น PDF
+        </button>
+      </PageBanner>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            disabled={exporting}
-            className="flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted disabled:opacity-60"
-          >
-            {exporting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" strokeWidth={2.25} />
-            )}
-            ส่งออก Excel
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            <Printer className="h-4 w-4" strokeWidth={2.25} />
-            พิมพ์ / บันทึกเป็น PDF
-          </button>
-        </div>
+      <div className="hidden text-center print:block">
+        <h1 className="text-lg font-extrabold text-foreground">รายงานสรุปสถานะวาล์วรายสาขา</h1>
+        <p className="text-sm text-muted-foreground">การประปาส่วนภูมิภาค เขต 10</p>
+        <p className="mt-1 text-xs text-muted-foreground">ข้อมูล ณ วันที่ {generatedAt}</p>
       </div>
 
-      <div className="rounded-xl border border-border bg-surface p-6 shadow-sm print:border-0 print:p-0 print:shadow-none">
-        <div className="mb-5 hidden text-center print:block">
-          <h1 className="text-lg font-extrabold text-foreground">รายงานสรุปสถานะวาล์วรายสาขา</h1>
-          <p className="text-sm text-muted-foreground">การประปาส่วนภูมิภาค เขต 10</p>
-          <p className="mt-1 text-xs text-muted-foreground">ข้อมูล ณ วันที่ {generatedAt}</p>
-        </div>
+      <Panel
+        icon={Building2}
+        title="สรุปรายสาขา"
+        subtitle={`${summaries.length} สาขา`}
+        action={<StatusLegend className="hidden lg:flex" />}
+        className="print:rounded-none print:border-0 print:shadow-none print:[&>div:first-child]:hidden"
+      >
+        {/* จอมือถือ : การ์ดรายสาขา (ตอนพิมพ์ใช้ตาราง) */}
+        <ul className="divide-y divide-border sm:hidden print:hidden">
+          {summaries.map((s) => (
+            <li key={s.branch.id} className="px-4 py-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-bold text-foreground">{s.branch.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  <b className="font-display text-base text-foreground">{s.total}</b> ตัว
+                </span>
+              </div>
+              <div className="mt-2 flex">
+                <StatusBar counts={s} max={maxTotal} />
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
+                {STATUS_COLUMNS.map((c) => (
+                  <span key={c.key}>
+                    {c.label} <b className="text-foreground">{s[c.key]}</b>
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
 
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto sm:block print:block">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted print:bg-transparent">
-                <th className="px-3 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                  ลำดับ
-                </th>
-                <th className="px-3 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                  สาขา
-                </th>
-                <th className="px-3 py-2.5 text-right text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                  ทั้งหมด
-                </th>
+                <th className={`${headClass} text-left`}>ลำดับ</th>
+                <th className={`${headClass} text-left`}>สาขา</th>
+                <th className={`${headClass} w-1/4 text-left max-lg:hidden print:hidden`}>สัดส่วนสถานะ</th>
+                <th className={`${headClass} text-right`}>ทั้งหมด</th>
                 {STATUS_COLUMNS.map((c) => (
-                  <th
-                    key={c.key}
-                    className="px-3 py-2.5 text-right text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground"
-                  >
+                  <th key={c.key} className={`${headClass} text-right`}>
                     {c.label}
                   </th>
                 ))}
@@ -197,12 +213,17 @@ export default function ReportsView({ valves, branches }: Props) {
             </thead>
             <tbody className="divide-y divide-border">
               {summaries.map((s, i) => (
-                <tr key={s.branch.id}>
-                  <td className="px-3 py-2 text-muted-foreground">{i + 1}</td>
-                  <td className="px-3 py-2 font-medium text-foreground">{s.branch.name}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-foreground">{s.total}</td>
+                <tr key={s.branch.id} className="hover:bg-surface-muted">
+                  <td className="px-3 py-2.5 text-muted-foreground print:py-1.5">{i + 1}</td>
+                  <td className="px-3 py-2.5 font-semibold text-foreground print:py-1.5">{s.branch.name}</td>
+                  <td className="px-3 py-2.5 max-lg:hidden print:hidden">
+                    <span className="flex">
+                      <StatusBar counts={s} max={maxTotal} />
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-bold text-foreground print:py-1.5">{s.total}</td>
                   {STATUS_COLUMNS.map((c) => (
-                    <td key={c.key} className="px-3 py-2 text-right text-foreground">
+                    <td key={c.key} className="whitespace-nowrap px-3 py-2.5 text-right text-foreground print:py-1.5">
                       {s[c.key]}{" "}
                       <span className="text-[10.5px] text-muted-foreground">({pct(s[c.key], s.total)}%)</span>
                     </td>
@@ -211,12 +232,13 @@ export default function ReportsView({ valves, branches }: Props) {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-border font-extrabold text-foreground">
-                <td className="px-3 py-2.5" />
-                <td className="px-3 py-2.5">รวมทั้งหมด</td>
-                <td className="px-3 py-2.5 text-right">{grandTotal.total}</td>
+              <tr className="border-t-2 border-border bg-primary-subtle font-extrabold text-foreground print:bg-transparent">
+                <td className="px-3 py-3" />
+                <td className="px-3 py-3">รวมทั้งหมด</td>
+                <td className="px-3 py-3 max-lg:hidden print:hidden" />
+                <td className="px-3 py-3 text-right">{grandTotal.total}</td>
                 {STATUS_COLUMNS.map((c) => (
-                  <td key={c.key} className="px-3 py-2.5 text-right">
+                  <td key={c.key} className="whitespace-nowrap px-3 py-3 text-right">
                     {grandTotal[c.key]}{" "}
                     <span className="text-[10.5px] font-medium text-muted-foreground">
                       ({pct(grandTotal[c.key], grandTotal.total)}%)
@@ -227,7 +249,17 @@ export default function ReportsView({ valves, branches }: Props) {
             </tfoot>
           </table>
         </div>
-      </div>
+
+        {/* จอมือถือ : ยอดรวม */}
+        <div className="flex flex-wrap justify-between gap-2 border-t-2 border-border bg-primary-subtle px-4 py-3 text-xs font-bold text-foreground sm:hidden print:hidden">
+          <span>รวมทั้งหมด {grandTotal.total} ตัว</span>
+          {STATUS_COLUMNS.map((c) => (
+            <span key={c.key}>
+              {c.label} {grandTotal[c.key]} ({pct(grandTotal[c.key], grandTotal.total)}%)
+            </span>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
 }

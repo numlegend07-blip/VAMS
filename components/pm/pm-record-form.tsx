@@ -35,7 +35,8 @@ import {
   getEffectiveStatus,
 } from "@/lib/valve-effective-status";
 import CardHeader from "@/components/ui/card-header";
-import IconTile from "@/components/ui/icon-tile";
+import PageBanner, { BANNER_COLORS } from "@/components/ui/page-banner";
+import Panel from "@/components/ui/panel";
 import { PmIcon } from "@/components/ui/vams-icons";
 import ValvePicker, { valveLabel } from "@/components/pm/valve-picker";
 import { Branch, Profile, PMRecordWithValve, PMType, ValveStatus, ValveWithBranch } from "@/types";
@@ -342,22 +343,18 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
 
   return (
     <div className="flex flex-col gap-4 pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-linear-to-r from-[#02103a] via-[#083a8f] to-[#0b78d0] p-5 text-white shadow-lg sm:px-7">
-        <div className="flex items-center gap-4">
-          <IconTile icon={PmIcon} tone="amber" className="h-14 w-14 rounded-2xl" iconClassName="h-10 w-10" />
-          <div>
-            <h1 className="text-lg font-extrabold leading-tight [text-shadow:0_0_22px_rgb(56_200_255/0.65)] sm:text-2xl">บันทึกซ่อมบำรุง (PM)</h1>
-            <p className="mt-1 text-xs font-semibold text-cyan-200">กรอกข้อมูลการตรวจสอบและซ่อมบำรุงคอนโทรลวาล์ว</p>
-          </div>
-        </div>
-
-        <dl className="grid w-full grid-cols-4 gap-2 sm:w-auto">
-          <BannerStat value={stats.total} label="บันทึกทั้งหมด" className="text-white" />
-          <BannerStat value={stats.month} label="เดือนนี้" className="text-[#ffc83d]" />
-          <BannerStat value={stats.valveTotal} label="วาล์วในระบบ" className="text-emerald-300" />
-          <BannerStat value={stats.broken} label="ชำรุด" className="text-rose-300" />
-        </dl>
-      </div>
+      <PageBanner
+        icon={PmIcon}
+        tone="amber"
+        title="บันทึกซ่อมบำรุง (PM)"
+        subtitle="กรอกข้อมูลการตรวจสอบและซ่อมบำรุงคอนโทรลวาล์ว"
+        stats={[
+          { value: stats.total, label: "บันทึกทั้งหมด", className: BANNER_COLORS.plain },
+          { value: stats.month, label: "เดือนนี้", className: BANNER_COLORS.gold },
+          { value: stats.valveTotal, label: "วาล์วในระบบ", className: BANNER_COLORS.green },
+          { value: stats.broken, label: "ชำรุด", className: BANNER_COLORS.red },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <div
@@ -434,7 +431,7 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
           </section>
 
           {/* 2. ผลการตรวจ */}
-          <Card icon={ClipboardCheck} color="success" title="2. ผลการตรวจสอบ" subtitle="ประเภทงาน สถานะ และกำหนดครั้งต่อไป">
+          <Panel icon={ClipboardCheck} color="success" title="2. ผลการตรวจสอบ" subtitle="ประเภทงาน สถานะ และกำหนดครั้งต่อไป">
             <div className="flex flex-col gap-4.5 p-4.5">
               <div className="sm:max-w-xs">
                 <Field label="วันที่ตรวจสอบ" required hint={form.performedAt ? formatThaiDate(form.performedAt) : undefined}>
@@ -563,10 +560,10 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
                 </p>
               </div>
             </div>
-          </Card>
+          </Panel>
 
           {/* 3. ความดัน */}
-          <Card
+          <Panel
             icon={Gauge}
             color="warning"
             title="3. ค่าความดัน"
@@ -606,10 +603,10 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
                 />
               </Field>
             </div>
-          </Card>
+          </Panel>
 
           {/* 4. รายละเอียดงาน */}
-          <Card icon={FileText} color="primary" title="4. รายละเอียดการปฏิบัติงาน">
+          <Panel icon={FileText} color="primary" title="4. รายละเอียดการปฏิบัติงาน">
             <div className="grid grid-cols-1 gap-4 p-4.5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field label="สภาพวาล์วที่พบ">
@@ -650,10 +647,10 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
                 />
               </Field>
             </div>
-          </Card>
+          </Panel>
 
           {/* 5. รูปภาพ */}
-          <Card icon={ImagePlus} color="purple" title="5. รูปภาพประกอบ" subtitle="ภาพก่อน / หลัง การบำรุงรักษา">
+          <Panel icon={ImagePlus} color="purple" title="5. รูปภาพประกอบ" subtitle="ภาพก่อน / หลัง การบำรุงรักษา">
             <div className="grid grid-cols-1 gap-4 p-4.5 sm:grid-cols-2">
               <PhotoPicker
                 label="ก่อนดำเนินการ (Before)"
@@ -668,11 +665,11 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
                 onChange={(file) => pickPhoto(setAfterPhoto, file)}
               />
             </div>
-          </Card>
+          </Panel>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
-          <Card
+          <Panel
             icon={due.length > 0 ? BellRing : AlertTriangle}
             color="danger"
             title="ถึงกำหนดบำรุง"
@@ -706,9 +703,9 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
             ) : (
               <p className="px-3.5 py-5 text-center text-xs text-muted-foreground">ไม่มีรายการ</p>
             )}
-          </Card>
+          </Panel>
 
-          <Card icon={CheckCircle2} color="success" title="บันทึกล่าสุด">
+          <Panel icon={CheckCircle2} color="success" title="บันทึกล่าสุด">
             {latest ? (
               <div className="p-3.5">
                 <div className="text-xs font-bold text-foreground">
@@ -727,7 +724,7 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
             ) : (
               <p className="p-4 text-center text-xs text-muted-foreground">ยังไม่มีบันทึก</p>
             )}
-          </Card>
+          </Panel>
         </aside>
       </div>
 
@@ -776,27 +773,6 @@ export default function PMRecordForm({ valves, branches, stats, profile, latest,
 
 const inputClass =
   "w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary-subtle sm:text-sm";
-
-function Card({
-  children,
-  ...header
-}: React.ComponentProps<typeof CardHeader> & { children: React.ReactNode }) {
-  return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-      <CardHeader {...header} />
-      {children}
-    </section>
-  );
-}
-
-function BannerStat({ value, label, className }: { value: number; label: string; className: string }) {
-  return (
-    <div className="flex flex-col-reverse justify-end rounded-xl border border-white/20 bg-white/10 px-2 py-2 text-center sm:min-w-24 sm:px-3">
-      <dt className="mt-1 text-[10px] font-semibold leading-tight text-white/80 sm:text-[11px]">{label}</dt>
-      <dd className={cn("font-display text-xl font-extrabold leading-none sm:text-2xl", className)}>{value}</dd>
-    </div>
-  );
-}
 
 function Auto({ label, value }: { label: string; value: string }) {
   return (

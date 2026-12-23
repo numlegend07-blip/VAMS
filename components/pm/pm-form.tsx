@@ -17,7 +17,7 @@ type Props = {
 export default function PMForm({ valveId, onDone }: Props) {
   const router = useRouter();
   const [performedAt, setPerformedAt] = useState(
-    new Date().toISOString().slice(0, 10)
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date())
   );
   const [title, setTitle] = useState("");
   const [pmType, setPmType] = useState<PMType>(PM_TYPES[0]);
@@ -102,9 +102,9 @@ export default function PMForm({ valveId, onDone }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 rounded-xl border border-border bg-surface p-6 shadow-sm"
+      className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
     >
-      <h3 className="text-base font-semibold text-foreground">เพิ่มบันทึก PM</h3>
+      <h3 className="text-sm font-extrabold text-foreground">เพิ่มบันทึก PM</h3>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="วันที่ทำงาน">

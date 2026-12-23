@@ -28,12 +28,12 @@ export default function ActionButtons({
   const [dialog, setDialog] = useState<Dialog>(null);
 
   const baseStyle =
-    "flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors";
+    "flex flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm";
   const idleStyle = "border-border bg-surface text-foreground hover:bg-surface-muted";
 
   return (
     <>
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {hasCoordinates ? (
           <Link href={`/valves/map?valve=${valveId}`} className={cn(baseStyle, idleStyle)}>
             <MapPin className="h-4 w-4" strokeWidth={2.25} />

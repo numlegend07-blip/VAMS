@@ -3,11 +3,13 @@ import { Search } from "lucide-react";
 type SearchBoxProps = {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
 };
 
 export default function SearchBox({
   value,
   onChange,
+  placeholder = "ค้นหารหัส / สาขา / ยี่ห้อ...",
 }: SearchBoxProps) {
   return (
     <div className="relative">
@@ -17,7 +19,7 @@ export default function SearchBox({
       />
       <input
         type="text"
-        placeholder="ค้นหารหัส / สาขา / ยี่ห้อ..."
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary-subtle"

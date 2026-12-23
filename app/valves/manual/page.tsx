@@ -1,9 +1,24 @@
-import { BookOpen } from "lucide-react";
+import { Bell, CirclePlus, ListTree, LogIn, Palette } from "lucide-react";
 
-import CardHeader from "@/components/ui/card-header";
+import IconTile, { type Tone } from "@/components/ui/icon-tile";
+import PageBanner from "@/components/ui/page-banner";
+import Panel from "@/components/ui/panel";
+import { GaugeIcon, HistoryIcon, ManualIcon, MapIcon, PmIcon, ReportIcon, ValveIcon } from "@/components/ui/vams-icons";
 
-const SECTIONS: { title: string; items: string[] }[] = [
+type Section = {
+  id: string;
+  title: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  /** สีเดียวกับเมนูของหัวข้อนั้น */
+  tone: Tone;
+  items: string[];
+};
+
+const SECTIONS: Section[] = [
   {
+    id: "login",
+    icon: LogIn,
+    tone: "cyan",
     title: "เข้าสู่ระบบ",
     items: [
       "ใส่รหัสพนักงานและรหัสผ่าน รหัสผ่านคือรหัสพนักงานเดียวกัน (ไม่ใช่รหัสผ่านเว็บ กปภ. เดิม)",
@@ -12,6 +27,9 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "status",
+    icon: Palette,
+    tone: "emerald",
     title: "ความหมายของสถานะวาล์ว",
     items: [
       "ใช้งานปกติ: วาล์วทำงานตามปกติ",
@@ -20,6 +38,9 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "dashboard",
+    icon: GaugeIcon,
+    tone: "blue",
     title: "แดชบอร์ด",
     items: [
       "ดูภาพรวมจำนวนวาล์วทั้งหมด ใช้งาน ไม่ได้ใช้งาน และชำรุด",
@@ -30,6 +51,9 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "add",
+    icon: CirclePlus,
+    tone: "cyan",
     title: "เพิ่มจุดติดตั้งวาล์วใหม่",
     items: [
       "กดปุ่มเพิ่มจุดติดตั้ง (มีทั้งที่แดชบอร์ดและหน้าแผนที่)",
@@ -39,6 +63,9 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "map",
+    icon: MapIcon,
+    tone: "pink",
     title: "แผนที่จุดติดตั้ง",
     items: [
       "กดหมุดแล้วกดปุ่ม Google Maps เพื่อดูตำแหน่งจริงหรือนำทาง และสลับแผนที่ถนน/ดาวเทียมได้ที่มุมขวาบน",
@@ -50,16 +77,22 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "detail",
+    icon: ValveIcon,
+    tone: "blue",
     title: "รายละเอียดวาล์ว",
     items: [
       "เปิดได้จากการกดแถวในตารางละเอียดหรือรายการวาล์วที่ต้องดูแลบนแดชบอร์ด หรือกดหมุดบนแผนที่",
       "แก้ไขข้อมูล: แก้รหัส ชื่อจุดติดตั้ง สาขา สเปก พิกัด สถานะ เหตุผล และรูปภาพ แล้วกดบันทึก",
-      "แผนที่: เปิดแผนที่และซูมไปที่จุดนั้น (ถ้าไม่มีพิกัดจะแจ้งเตือน)",
+      "แผนที่: เปิดแผนที่และซูมไปที่จุดนั้น (ถ้าไม่มีพิกัดจะแจ้งเตือน) และเปิดใน Google Maps ได้จากการ์ดตำแหน่งติดตั้ง",
       "ประวัติ PM: เลื่อนไปยังประวัติการบำรุงรักษาของจุดนี้ ถ้ายังไม่มีบันทึกจะแจ้งว่าไม่มีข้อมูล",
       "รูปภาพ: เปิดดูรูปวาล์ว ถ้ายังไม่มีรูปจะแจ้งว่าไม่มีข้อมูล",
     ],
   },
   {
+    id: "pm",
+    icon: PmIcon,
+    tone: "amber",
     title: "บันทึกซ่อมบำรุง (PM)",
     items: [
       "พิมพ์ชื่อจุดติดตั้ง รหัสวาล์ว หรือสาขา แล้วเลือกจากรายการ รหัสวาล์วและสาขาจะขึ้นให้อัตโนมัติ",
@@ -72,13 +105,20 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "history",
+    icon: HistoryIcon,
+    tone: "violet",
     title: "ประวัติการบำรุงรักษา",
     items: [
       "ดูบันทึก PM ทั้งหมดของทุกจุดติดตั้ง",
-      "กดดูรายละเอียดหรือแก้ไขบันทึกได้จากแถวในตาราง",
+      "กดดูรายละเอียด แก้ไข หรือลบบันทึกได้จากปุ่มท้ายแต่ละรายการ",
+      "ค้นหาและกรองตามสาขา สถานะ และประเภทงานได้ แสดงหน้าละ 20 รายการ",
     ],
   },
   {
+    id: "reports",
+    icon: ReportIcon,
+    tone: "emerald",
     title: "รายงาน",
     items: [
       "รายงานสรุปสถานะวาล์วแยกตามสาขา พร้อมแถวรวมทั้งเขต",
@@ -87,6 +127,9 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
+    id: "alerts",
+    icon: Bell,
+    tone: "red",
     title: "การแจ้งเตือน",
     items: [
       "ไอคอนกระดิ่งมุมขวาบนแสดงจุดติดตั้งที่ถึงกำหนดบำรุงหรือเลยกำหนดแล้ว กดเพื่อดูรายการ",
@@ -96,24 +139,53 @@ const SECTIONS: { title: string; items: string[] }[] = [
 
 export default function ManualPage() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
-      <div>
-        <h1 className="text-[19px] font-extrabold text-foreground">คู่มือการใช้งาน</h1>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          วิธีใช้งานระบบ VAMS ตามแต่ละเมนู
-        </p>
-      </div>
+    <div className="mx-auto flex max-w-7xl flex-col gap-4">
+      <PageBanner icon={ManualIcon} tone="indigo" title="คู่มือการใช้งาน" subtitle="วิธีใช้งานระบบ VAMS ตามแต่ละเมนู" />
 
-      {SECTIONS.map((section) => (
-        <div key={section.title} className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-          <CardHeader icon={BookOpen} title={section.title} />
-          <ul className="flex list-disc flex-col gap-2 p-4.5 pl-9 text-sm text-foreground">
-            {section.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+        <nav aria-label="สารบัญ" className="lg:sticky lg:top-20">
+          <Panel icon={ListTree} title="สารบัญ">
+            <ul className="flex flex-wrap gap-1.5 p-3 lg:flex-col lg:gap-0.5">
+              {SECTIONS.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="flex items-center gap-2.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary-subtle hover:text-primary lg:border-0"
+                  >
+                    <IconTile icon={section.icon} tone={section.tone} className="h-7 w-7 rounded-lg" iconClassName="h-4 w-4" />
+                    {section.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </nav>
+
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
+          {SECTIONS.map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              className="scroll-mt-20 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm target:ring-4 target:ring-primary-subtle"
+            >
+              <div className="flex items-center gap-3 border-b border-border px-4.5 py-3.5">
+                <IconTile icon={section.icon} tone={section.tone} iconClassName="h-5 w-5" />
+                <h2 className="text-sm font-extrabold text-foreground">{section.title}</h2>
+              </div>
+              <ol className="flex flex-col gap-3 p-4.5 text-[13px] leading-relaxed text-foreground">
+                {section.items.map((item, i) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-[11px] font-bold text-primary">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }

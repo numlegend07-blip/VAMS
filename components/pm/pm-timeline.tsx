@@ -1,5 +1,6 @@
 import { Wrench } from "lucide-react";
 
+import Panel from "@/components/ui/panel";
 import { PMRecord } from "@/types";
 import { PM_TYPE_STYLES, PM_TYPE_DOT } from "@/lib/pm-type";
 import { formatThaiDate } from "@/lib/format";
@@ -11,16 +12,13 @@ type Props = {
 
 export default function PMTimeline({ records }: Props) {
   return (
-    <div className="mt-6 rounded-xl border border-border bg-surface p-6 shadow-sm">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-        <Wrench className="h-4 w-4 text-muted-foreground" strokeWidth={2.25} />
-        ประวัติ PM
-      </h2>
+    <Panel icon={Wrench} color="warning" title="ประวัติ PM" subtitle={`${records.length} รายการ`}>
+      <div className="p-4.5">
 
       {records.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">ยังไม่มีบันทึก PM สำหรับวาล์วนี้</p>
+        <p className="text-sm text-muted-foreground">ยังไม่มีบันทึก PM สำหรับวาล์วนี้</p>
       ) : (
-        <div className="mt-5 flex flex-col">
+        <div className="flex flex-col">
           {records.map((record, index) => (
             <div key={record.id} className="flex gap-4">
               <div className="flex flex-col items-center">
@@ -68,7 +66,8 @@ export default function PMTimeline({ records }: Props) {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </Panel>
   );
 }
 

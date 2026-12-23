@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Send,
@@ -10,12 +10,15 @@ import {
   Eye,
   Megaphone,
   Info,
-  Settings as SettingsIcon,
+  MessageSquareText,
   Building2,
+  Save,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
-import CardHeader from "@/components/ui/card-header";
+import PageBanner, { BANNER_COLORS } from "@/components/ui/page-banner";
+import Panel from "@/components/ui/panel";
+import { GearIcon } from "@/components/ui/vams-icons";
 import { cn } from "@/lib/utils";
 import { AppSettings, Branch } from "@/types";
 
@@ -51,6 +54,12 @@ export default function SettingsForm({ branches, settings }: Props) {
 
   const [digestLoading, setDigestLoading] = useState(false);
   const [digestResult, setDigestResult] = useState<DigestResult | null>(null);
+
+  // ผลลัพธ์อยู่ท้ายหน้า เลื่อนไปให้เห็นเมื่อมาถึง
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (previewData || digestResult) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [previewData, digestResult]);
 
   async function handleTest(chatId: string, label: string, key: string) {
     if (!chatId.trim()) return;
@@ -154,194 +163,217 @@ export default function SettingsForm({ branches, settings }: Props) {
     }
   }
 
+  const filled = (map: Record<string, string>) => branches.filter((br) => (map[br.id] ?? "").trim()).length;
+  const lastRun = settings.last_alert_run_at
+    ? new Date(settings.last_alert_run_at).toLocaleString("th-TH", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Bangkok",
+      })
+    : null;
+
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5">
-      <div>
-        <h1 className="text-[19px] font-extrabold text-foreground">ตั้งค่า</h1>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          ตั้งค่าการแจ้งเตือน PM ค้างกำหนดผ่าน Telegram (เฉพาะผู้ดูแลระดับเขต)
-        </p>
-        <p className="mt-2 text-xs">
-          <span className="text-muted-foreground">cron แจ้งเตือนรันครั้งล่าสุด: </span>
-          {settings.last_alert_run_at ? (
-            <>
-              <span className="font-semibold text-foreground">
-                {new Date(settings.last_alert_run_at).toLocaleString("th-TH", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  timeZone: "Asia/Bangkok",
-                })}
+    <div className="mx-auto flex max-w-7xl flex-col gap-4">
+      <PageBanner
+        icon={GearIcon}
+        tone="slate"
+        title="ตั้งค่า"
+        subtitle="การแจ้งเตือน PM ค้างกำหนดผ่าน Telegram (เฉพาะผู้ดูแลระดับเขต)"
+        stats={[
+          { value: regionChatId.trim() ? "✓" : "–", label: "แชทกลางเขต", className: BANNER_COLORS.green },
+          { value: `${filled(chatIds)}/${branches.length}`, label: "แชทสาขา", className: BANNER_COLORS.plain },
+          { value: `${filled(inviteLinks)}/${branches.length}`, label: "ลิงก์เชิญสาขา", className: BANNER_COLORS.gold },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-border bg-surface px-4 py-3 text-xs shadow-sm">
+        <span className="text-muted-foreground">cron แจ้งเตือนรันครั้งล่าสุด:</span>
+        {lastRun ? (
+          <>
+            <span className="font-semibold text-foreground">{lastRun}</span>
+            {settings.last_alert_run_status && (
+              <span className={cn(settings.last_alert_run_status.startsWith("error") ? "text-danger" : "text-success")}>
+                ({settings.last_alert_run_status})
               </span>
-              {settings.last_alert_run_status && (
-                <span
-                  className={cn(
-                    "ml-1.5",
-                    settings.last_alert_run_status.startsWith("error") ? "text-danger" : "text-success"
-                  )}
-                >
-                  ({settings.last_alert_run_status})
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-muted-foreground">ยังไม่เคยรัน</span>
-          )}
-        </p>
+            )}
+          </>
+        ) : (
+          <span className="text-muted-foreground">ยังไม่เคยรัน</span>
+        )}
       </div>
 
-      <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <CardHeader icon={Info} title="วิธีตั้งค่า Telegram" subtitle="ทำครั้งเดียว ใช้ได้ทุกกลุ่ม" />
-        <div className="space-y-1.5 px-4.5 py-4 text-xs leading-relaxed text-muted-foreground">
-          <p>1. สร้างบอทผ่าน Telegram: คุยกับ <span className="font-semibold text-foreground">@BotFather</span> → พิมพ์ <span className="font-mono">/newbot</span> → ตั้งชื่อ แล้วจะได้ Bot Token มา (ให้ผู้ดูแลระบบนำไปตั้งค่าใน Vercel)</p>
-          <p>2. เพิ่มบอทเข้ากลุ่ม Telegram ของแต่ละสาขา (และกลุ่มกลางของเขต 10)</p>
-          <p>3. หา Chat ID ของกลุ่ม: เพิ่ม <span className="font-semibold text-foreground">@RawDataBot</span> เข้ากลุ่มชั่วคราว บอทจะตอบกลับ Chat ID (ตัวเลขติดลบ เช่น -1001234567890) แล้วเอาบอทออกได้เลย</p>
-          <p>4. นำ Chat ID มากรอกในแบบฟอร์มด้านล่าง แล้วกด &quot;ทดสอบ&quot; เพื่อเช็กว่าเชื่อมต่อถูกต้อง</p>
-          <p>5. (ไม่บังคับ) หาลิงก์เชิญเข้ากลุ่ม: เปิดกลุ่ม → แตะชื่อกลุ่ม → &quot;Invite Link&quot; หรือ &quot;เชิญผ่านลิงก์&quot; → คัดลอกลิงก์ (ขึ้นต้นด้วย https://t.me/+) มากรอกไว้ พนักงานจะกดลิงก์หรือสแกน QR เข้ากลุ่มเองได้จากหน้าแดชบอร์ด ไม่ต้องเชิญทีละคน</p>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <CardHeader icon={Megaphone} color="purple" title="แชทกลางเขต 10" subtitle="รับสรุปภาพรวมทุกสาขาทุกวัน" />
-        <div className="flex flex-col gap-2.5 px-4.5 py-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <input
-              value={regionChatId}
-              onChange={(e) => setRegionChatId(e.target.value)}
-              placeholder="Chat ID เช่น -1001234567890"
-              className={inputClass}
-            />
-            <TestButton
-              disabled={!regionChatId.trim()}
-              testing={testingKey === "region"}
-              result={testResults["region"]}
-              onClick={() => handleTest(regionChatId, "เขต 10 (สรุปรวม)", "region")}
-            />
-          </div>
-          <input
-            value={regionInviteLink}
-            onChange={(e) => setRegionInviteLink(e.target.value)}
-            placeholder="ลิงก์เชิญเข้ากลุ่ม เช่น https://t.me/+xxxxxxxxxxxx"
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <CardHeader icon={Building2} title="แชทรายสาขา" subtitle={`${branches.length} สาขา (ไม่บังคับ)`} />
-        <p className="border-b border-border px-4.5 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
-          ไม่จำเป็นต้องตั้งค่าส่วนนี้ก็ได้ — ถ้าอยากรวมทุกสาขาไว้กลุ่มเดียว (ให้ตัวแทนแต่ละสาขาอยู่กลุ่มกลาง) แค่ตั้งค่า
-          &quot;แชทกลางเขต 10&quot; ด้านบนก็พอ สรุปที่ส่งไปจะแสดงครบทุกสาขาที่มีรายการค้างอยู่แล้ว ส่วนนี้มีไว้เผื่อบางสาขาอยากแยกกลุ่มของตัวเองเพิ่มเติม
-        </p>
-        <div className="max-h-100 overflow-y-auto">
-          {branches.map((b, i) => (
-            <div
-              key={b.id}
-              className={cn(
-                "flex flex-col gap-2 px-4.5 py-2.5",
-                i !== branches.length - 1 && "border-b border-border"
-              )}
-            >
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="w-40 shrink-0 truncate text-xs font-medium text-foreground">{b.name}</span>
-                <input
-                  value={chatIds[b.id] ?? ""}
-                  onChange={(e) => setChatIds((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                  placeholder="Chat ID (ไม่บังคับ)"
-                  className={cn(inputClass, "max-w-56")}
-                />
-                <TestButton
-                  disabled={!(chatIds[b.id] ?? "").trim()}
-                  testing={testingKey === b.id}
-                  result={testResults[b.id]}
-                  onClick={() => handleTest(chatIds[b.id] ?? "", b.name, b.id)}
-                />
-              </div>
-              <input
-                value={inviteLinks[b.id] ?? ""}
-                onChange={(e) => setInviteLinks((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                placeholder="ลิงก์เชิญเข้ากลุ่ม (ไม่บังคับ)"
-                className={cn(inputClass, "ml-0 sm:ml-42.5 max-w-72")}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={handleSaveAll}
-          disabled={saving}
-          className={cn(
-            "flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover",
-            saving && "opacity-70"
-          )}
-        >
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-          บันทึกการตั้งค่า
-        </button>
-
-        <button
-          type="button"
-          onClick={handlePreview}
-          disabled={previewLoading}
-          className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted disabled:opacity-70"
-        >
-          {previewLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" strokeWidth={2.25} />}
-          ดูตัวอย่างข้อความวันนี้
-        </button>
-
-        <button
-          type="button"
-          onClick={handleSendNow}
-          disabled={digestLoading}
-          className="flex items-center gap-2 rounded-lg border border-warning/40 bg-warning-subtle px-4 py-2.5 text-sm font-semibold text-warning hover:bg-warning/20 disabled:opacity-70"
-        >
-          {digestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" strokeWidth={2.25} />}
-          ส่งสรุปตอนนี้
-        </button>
-
-        {saveMessage && <span className="text-xs font-medium text-muted-foreground">{saveMessage}</span>}
-      </div>
-
-      {previewData && (
-        <div className="rounded-xl border border-border bg-surface shadow-sm">
-          <CardHeader icon={SettingsIcon} title="ตัวอย่างข้อความ" subtitle={`${previewData.length} ข้อความที่จะส่ง`} />
-          <div className="flex flex-col gap-3 px-4.5 py-4">
-            {previewData.length === 0 ? (
-              <p className="text-xs text-muted-foreground">ยังไม่มีสาขาไหนตั้งค่า Chat ID ไว้</p>
-            ) : (
-              previewData.map((p, i) => (
-                <div key={i} className="rounded-lg border border-border bg-surface-muted p-3">
-                  <div className="mb-1.5 text-[11px] font-bold text-foreground">{p.label}</div>
-                  <pre className="whitespace-pre-wrap break-words font-sans text-[11px] text-muted-foreground">
-                    {p.text.replace(/<\/?b>/g, "")}
-                  </pre>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Panel icon={Megaphone} color="purple" title="แชทกลางเขต 10" subtitle="รับสรุปภาพรวมทุกสาขาทุกวัน">
+            <div className="grid grid-cols-1 gap-3 p-4.5 md:grid-cols-2">
+              <div>
+                <span className={labelClass}>Chat ID ของกลุ่ม</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={regionChatId}
+                    onChange={(e) => setRegionChatId(e.target.value)}
+                    placeholder="เช่น -1001234567890"
+                    aria-label="Chat ID ของกลุ่มกลางเขต"
+                    className={inputClass}
+                  />
+                  <TestButton
+                    disabled={!regionChatId.trim()}
+                    testing={testingKey === "region"}
+                    result={testResults["region"]}
+                    onClick={() => handleTest(regionChatId, "เขต 10 (สรุปรวม)", "region")}
+                  />
                 </div>
-              ))
+                <TestError result={testResults["region"]} />
+              </div>
+              <label className="block">
+                <span className={labelClass}>ลิงก์เชิญเข้ากลุ่ม</span>
+                <input
+                  value={regionInviteLink}
+                  onChange={(e) => setRegionInviteLink(e.target.value)}
+                  placeholder="https://t.me/+xxxxxxxxxxxx"
+                  className={inputClass}
+                />
+              </label>
+            </div>
+          </Panel>
+
+          <Panel icon={Building2} title="แชทรายสาขา" subtitle={`${branches.length} สาขา (ไม่บังคับ)`}>
+            <p className="border-b border-border bg-surface-muted px-4.5 py-3 text-xs leading-relaxed text-muted-foreground">
+              ไม่จำเป็นต้องตั้งค่าส่วนนี้ก็ได้ — ถ้าอยากรวมทุกสาขาไว้กลุ่มเดียว (ให้ตัวแทนแต่ละสาขาอยู่กลุ่มกลาง) แค่ตั้งค่า
+              &quot;แชทกลางเขต 10&quot; ด้านบนก็พอ สรุปที่ส่งไปจะแสดงครบทุกสาขาที่มีรายการค้างอยู่แล้ว ส่วนนี้มีไว้เผื่อบางสาขาอยากแยกกลุ่มของตัวเองเพิ่มเติม
+            </p>
+            <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
+              {branches.map((b) => (
+                <fieldset key={b.id} className="min-w-0 rounded-xl border border-border p-3">
+                  <legend className="px-1.5 text-xs font-bold text-foreground">{b.name}</legend>
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={chatIds[b.id] ?? ""}
+                      onChange={(e) => setChatIds((prev) => ({ ...prev, [b.id]: e.target.value }))}
+                      placeholder="Chat ID (ไม่บังคับ)"
+                      aria-label={`Chat ID ${b.name}`}
+                      className={inputClass}
+                    />
+                    <TestButton
+                      disabled={!(chatIds[b.id] ?? "").trim()}
+                      testing={testingKey === b.id}
+                      result={testResults[b.id]}
+                      onClick={() => handleTest(chatIds[b.id] ?? "", b.name, b.id)}
+                    />
+                  </div>
+                  <TestError result={testResults[b.id]} />
+                  <input
+                    value={inviteLinks[b.id] ?? ""}
+                    onChange={(e) => setInviteLinks((prev) => ({ ...prev, [b.id]: e.target.value }))}
+                    placeholder="ลิงก์เชิญเข้ากลุ่ม (ไม่บังคับ)"
+                    aria-label={`ลิงก์เชิญ ${b.name}`}
+                    className={cn(inputClass, "mt-2")}
+                  />
+                </fieldset>
+              ))}
+            </div>
+          </Panel>
+        </div>
+
+        <aside className="lg:sticky lg:top-20">
+          <Panel icon={Info} title="วิธีตั้งค่า Telegram" subtitle="ทำครั้งเดียว ใช้ได้ทุกกลุ่ม">
+            <ol className="flex flex-col gap-3 p-4 text-xs leading-relaxed text-muted-foreground">
+              <Step n={1}>สร้างบอทผ่าน Telegram: คุยกับ <b className="text-foreground">@BotFather</b> → พิมพ์ <span className="font-mono">/newbot</span> → ตั้งชื่อ แล้วจะได้ Bot Token มา (ให้ผู้ดูแลระบบนำไปตั้งค่าใน Vercel)</Step>
+              <Step n={2}>เพิ่มบอทเข้ากลุ่ม Telegram ของแต่ละสาขา (และกลุ่มกลางของเขต 10)</Step>
+              <Step n={3}>หา Chat ID ของกลุ่ม: เพิ่ม <b className="text-foreground">@RawDataBot</b> เข้ากลุ่มชั่วคราว บอทจะตอบกลับ Chat ID (ตัวเลขติดลบ เช่น -1001234567890) แล้วเอาบอทออกได้เลย</Step>
+              <Step n={4}>นำ Chat ID มากรอกในแบบฟอร์ม แล้วกด &quot;ทดสอบ&quot; เพื่อเช็กว่าเชื่อมต่อถูกต้อง</Step>
+              <Step n={5}>(ไม่บังคับ) หาลิงก์เชิญเข้ากลุ่ม: เปิดกลุ่ม → แตะชื่อกลุ่ม → &quot;Invite Link&quot; หรือ &quot;เชิญผ่านลิงก์&quot; → คัดลอกลิงก์ (ขึ้นต้นด้วย https://t.me/+) มากรอกไว้ พนักงานจะกดลิงก์หรือสแกน QR เข้ากลุ่มเองได้จากหน้าแดชบอร์ด ไม่ต้องเชิญทีละคน</Step>
+            </ol>
+          </Panel>
+        </aside>
+      </div>
+
+      <div ref={resultRef} className="flex scroll-mb-28 flex-col gap-4 empty:hidden">
+        {previewData && (
+          <Panel icon={MessageSquareText} title="ตัวอย่างข้อความ" subtitle={`${previewData.length} ข้อความที่จะส่ง`}>
+            <div className="grid grid-cols-1 gap-3 p-4.5 md:grid-cols-2">
+              {previewData.length === 0 ? (
+                <p className="text-xs text-muted-foreground">ยังไม่มีสาขาไหนตั้งค่า Chat ID ไว้</p>
+              ) : (
+                previewData.map((p, i) => (
+                  <div key={i} className="min-w-0 rounded-lg border border-border bg-surface-muted p-3">
+                    <div className="mb-1.5 text-[11px] font-bold text-foreground">{p.label}</div>
+                    <pre className="whitespace-pre-wrap break-words font-sans text-[11px] text-muted-foreground">
+                      {p.text.replace(/<\/?b>/g, "")}
+                    </pre>
+                  </div>
+                ))
+              )}
+            </div>
+          </Panel>
+        )}
+
+        {digestResult && (
+          <div className="rounded-2xl border border-border bg-surface p-4.5 text-xs shadow-sm">
+            {"error" in digestResult ? (
+              <p className="text-danger">{digestResult.error}</p>
+            ) : (
+              <div className="space-y-1">
+                <p className="font-semibold text-foreground">
+                  ส่งสำเร็จ {digestResult.sent.length} แชท จากทั้งหมด {digestResult.flaggedCount} รายการที่ต้องแจ้งเตือน
+                </p>
+                {digestResult.errors.length > 0 && <p className="text-danger">ผิดพลาด: {digestResult.errors.join(", ")}</p>}
+              </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {digestResult && (
-        <div className="rounded-xl border border-border bg-surface p-4.5 text-xs shadow-sm">
-          {"error" in digestResult ? (
-            <p className="text-danger">{digestResult.error}</p>
-          ) : (
-            <div className="space-y-1">
-              <p className="font-semibold text-foreground">
-                ส่งสำเร็จ {digestResult.sent.length} แชท จากทั้งหมด {digestResult.flaggedCount} รายการที่ต้องแจ้งเตือน
-              </p>
-              {digestResult.errors.length > 0 && (
-                <p className="text-danger">ผิดพลาด: {digestResult.errors.join(", ")}</p>
-              )}
-            </div>
-          )}
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border bg-surface p-3 shadow-xl sm:p-4">
+        <span className="text-[13px] font-semibold text-muted-foreground empty:hidden" aria-live="polite">
+          {saveMessage}
+        </span>
+
+        <div className="flex flex-1 flex-wrap justify-end gap-2.5">
+          <button type="button" onClick={handlePreview} disabled={previewLoading} className={secondaryButton}>
+            {previewLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" strokeWidth={2.25} />}
+            <span>ดูตัวอย่าง<span className="hidden sm:inline">ข้อความวันนี้</span></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSendNow}
+            disabled={digestLoading}
+            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-warning/40 bg-warning-subtle px-4 py-2.5 text-sm font-semibold text-warning hover:bg-warning/20 disabled:opacity-70 sm:flex-none"
+          >
+            {digestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" strokeWidth={2.25} />}
+            <span>ส่งสรุป<span className="hidden sm:inline">ตอนนี้</span></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            disabled={saving}
+            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-br from-[#1d8be8] to-[#0b4fa8] px-6 py-2.5 text-sm font-bold text-white shadow-md transition-opacity hover:opacity-90 disabled:opacity-70 sm:w-auto"
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" strokeWidth={2.25} />}
+            บันทึกการตั้งค่า
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
+}
+
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2.5">
+      <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-[11px] font-bold text-primary">
+        {n}
+      </span>
+      <span className="min-w-0 break-words">{children}</span>
+    </li>
+  );
+}
+
+function TestError({ result }: { result?: TestResult }) {
+  if (!result || result.ok || !result.message) return null;
+  return <span className="mt-1 block text-[11px] text-danger">{result.message}</span>;
 }
 
 function TestButton({
@@ -356,12 +388,12 @@ function TestButton({
   onClick: () => void;
 }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       <button
         type="button"
         onClick={onClick}
         disabled={disabled || testing}
-        className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+        className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
       >
         {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" strokeWidth={2.25} />}
         ทดสอบ
@@ -377,4 +409,9 @@ function TestButton({
 }
 
 const inputClass =
-  "min-w-48 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary-subtle";
+  "w-full min-w-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary-subtle";
+
+const labelClass = "mb-1.5 block text-xs font-semibold text-muted-foreground";
+
+const secondaryButton =
+  "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted disabled:opacity-70 sm:flex-none";

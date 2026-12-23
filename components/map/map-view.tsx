@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Building2, MapPinned } from "lucide-react";
 
-import IconTile from "@/components/ui/icon-tile";
+import PageBanner from "@/components/ui/page-banner";
 import { MapIcon as VamsMapIcon } from "@/components/ui/vams-icons";
 import SearchBox from "@/components/search/search-box";
 import ValveMapClient from "@/components/map/valve-map-client";
@@ -47,20 +47,12 @@ export default function MapView({ valves, branches, focusValveId, lastInspected 
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4">
-      {/* ห้ามใส่ z-index / transform ที่แบนเนอร์ ไม่งั้นหน้าต่าง "เพิ่มจุดติดตั้ง" ที่อยู่ข้างในจะถูกขังไว้ */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-linear-to-r from-[#02103a] via-[#083a8f] to-[#0b78d0] p-5 text-white shadow-lg sm:px-7">
-        <div className="flex items-center gap-4">
-          <IconTile icon={VamsMapIcon} tone="pink" className="h-14 w-14 rounded-2xl" iconClassName="h-10 w-10" />
-          <div>
-            <h1 className="text-lg font-extrabold leading-tight [text-shadow:0_0_22px_rgb(56_200_255/0.65)] sm:text-2xl">แผนที่จุดติดตั้งวาล์ว</h1>
-            <p className="mt-1 text-xs font-semibold text-cyan-200">
-              บนแผนที่ {located} จุด
-              {filteredValves.length > located && ` · ยังไม่มีพิกัด ${filteredValves.length - located} จุด`}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
+      <PageBanner
+        icon={VamsMapIcon}
+        tone="pink"
+        title="แผนที่จุดติดตั้งวาล์ว"
+        subtitle={`บนแผนที่ ${located} จุด${filteredValves.length > located ? ` · ยังไม่มีพิกัด ${filteredValves.length - located} จุด` : ""}`}
+      >
           <div className="relative">
             <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-600" strokeWidth={2.25} />
             <select
@@ -93,8 +85,7 @@ export default function MapView({ valves, branches, focusValveId, lastInspected 
           </button>
 
           <AddValveModal branches={branches} />
-        </div>
-      </div>
+      </PageBanner>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm">
         <div className="w-full sm:w-80">
