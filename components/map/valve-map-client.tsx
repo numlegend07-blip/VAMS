@@ -17,8 +17,9 @@ type Props = {
   valves: ValveWithBranch[];
   editable?: boolean;
   focusValveId?: string | null;
+  lastInspected: Record<string, string>;
 };
 
-export default function ValveMapClient({ valves, editable, focusValveId }: Props) {
-  return <ValveMap valves={valves} editable={editable} focusValveId={focusValveId ?? null} />;
+export default function ValveMapClient({ valves, editable, focusValveId, lastInspected }: Props) {
+  return <ValveMap valves={valves} editable={editable} focusValveId={focusValveId ?? null} lastInspected={lastInspected} />;
 }

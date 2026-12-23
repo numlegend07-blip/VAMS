@@ -38,6 +38,28 @@ export async function getAllPMHistory(limit?: number): Promise<PMRecordWithValve
   return data as unknown as PMRecordWithValve[];
 }
 
+/** วันที่บันทึก PM ล่าสุดของแต่ละวาล์ว (วาล์วที่ยังไม่มีบันทึกจะไม่อยู่ในผลลัพธ์) */
+export async function getLatestInspections(): Promise<Record<string, string>> {
+  const supabase = await createClient();
+
+  // ดึงแค่แถวล่าสุดต่อวาล์ว จะได้ไม่ชนเพดานจำนวนแถวเมื่อประวัติสะสมมากขึ้น
+  const { data, error } = await supabase
+    .from("valves")
+    .select("id, pm_history(performed_at)")
+    .order("performed_at", { referencedTable: "pm_history", ascending: false })
+    .limit(1, { referencedTable: "pm_history" });
+
+  if (error) {
+    throw new Error(`โหลดวันตรวจล่าสุดไม่สำเร็จ: ${error.message}`);
+  }
+
+  const latest: Record<string, string> = {};
+  for (const row of (data ?? []) as { id: string; pm_history: { performed_at: string }[] }[]) {
+    if (row.pm_history[0]) latest[row.id] = row.pm_history[0].performed_at;
+  }
+  return latest;
+}
+
 export type DueValve = {
   id: string;
   asset_code: string | null;
