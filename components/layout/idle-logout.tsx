@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { clearEntryCookie } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
 const IDLE_LIMIT_MS = 30 * 60 * 1000; // 30 นาที ไม่มีการใช้งาน
@@ -48,7 +49,8 @@ export default function IdleLogout() {
         clearInterval(interval);
         const supabase = createClient();
         await supabase.auth.signOut();
-        window.location.href = "/login?reason=idle";
+        clearEntryCookie();
+        window.location.href = "/welcome?reason=idle";
       }
     }, CHECK_INTERVAL_MS);
 

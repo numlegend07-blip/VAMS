@@ -6,6 +6,7 @@ import { Menu, RotateCw, UserRound, LogOut } from "lucide-react";
 import ThemeToggle from "./theme-toggle";
 import Clock from "./clock";
 import NotificationBell from "./notification-bell";
+import { clearEntryCookie } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { Profile } from "@/types";
 import { DueValve } from "@/lib/data/pm-history";
@@ -50,8 +51,9 @@ export default function Navbar({ onMenuClick, profile, dueValves }: Props) {
   async function handleLogout() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
+    clearEntryCookie();
+    // โหลดใหม่ทั้งหน้าเพื่อให้สถานะล็อกอินมีผลทันที
+    window.location.assign("/welcome");
   }
 
   return (

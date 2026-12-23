@@ -184,3 +184,76 @@
 .leaflet-container a.leaflet-popup-close-button {
   color: var(--muted-foreground);
 }
+
+/* หน้าแรกและหน้าล็อกอิน (components/welcome/) */
+@keyframes scene-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes scene-ring {
+  from { transform: scale(0.5); opacity: 0.5; }
+  to { transform: scale(3); opacity: 0; }
+}
+@keyframes scene-pulse {
+  to { stroke-dashoffset: -100; }
+}
+@keyframes scene-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+@keyframes scene-glint {
+  0%, 100% { opacity: 0.05; }
+  50% { opacity: 0.4; }
+}
+@keyframes scene-intro {
+  from { opacity: 0; filter: brightness(0.3); }
+  to { opacity: 1; filter: brightness(1); }
+}
+@keyframes welcome-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scene-root { animation: scene-intro 2.2s ease-out both; }
+
+/* วงแหวนกระเพื่อมรอบปุ่มเข้าสู่ระบบหน้าแรก */
+@keyframes cta-ring {
+  from { transform: scale(1); opacity: 0.9; }
+  70%, to { transform: scale(1.14, 1.38); opacity: 0; }
+}
+.cta-ring { animation: cta-ring 1.8s ease-out infinite; }
+
+.scene-bob { animation: scene-bob 6s ease-in-out infinite; }
+.scene-ring { transform-box: fill-box; transform-origin: center; animation: scene-ring 4.5s ease-out infinite; }
+.scene-pulse { stroke-dasharray: 5 95; stroke-dashoffset: 0; animation: scene-pulse 3.4s linear infinite; }
+.scene-blink { animation: scene-twinkle 1.8s ease-in-out infinite; }
+.scene-glint { animation: scene-glint 5s ease-in-out infinite; }
+.welcome-in { animation: welcome-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* ภาพหลัก (components/welcome/hero-scene.tsx) */
+.hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* จอแนวตั้ง : เลื่อนภาพไปทางซ้ายเล็กน้อย ให้วาล์วอยู่กลางจอ */
+@media (max-aspect-ratio: 1/1) {
+  .hero-svg { left: -9vh; width: calc(100% + 9vh); }
+}
+@keyframes hero-spin { to { transform: rotate(360deg); } }
+@keyframes hero-flow { to { stroke-dashoffset: -120; } }
+@keyframes hero-signal {
+  0%, 100% { opacity: 0.3; }
+  40% { opacity: 1; }
+}
+/* ของชิ้นริมที่จะถูกตัดครึ่งบนจอมือถือแนวตั้ง */
+@media (max-aspect-ratio: 3/4) {
+  .hero-wide { display: none; }
+}
+.hero-spin { animation: hero-spin 40s linear infinite; }
+.hero-spin-back { animation: hero-spin 60s linear infinite reverse; }
+.hero-flow { animation: hero-flow 1.6s linear infinite; }
+.hero-signal { animation: hero-signal 2.1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-root, .scene-bob, .scene-ring, .scene-pulse, .scene-blink, .scene-glint,
+  .welcome-in, .cta-ring, .hero-spin, .hero-spin-back, .hero-flow, .hero-signal {
+    animation: none;
+  }
+}

@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { ENTRY_COOKIE } from "@/lib/auth";
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -32,6 +34,17 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isLoginPage = pathname === "/login";
+
+  // หน้าแรกเปิดได้เสมอ (ทั้งก่อนและหลังล็อกอิน) และ /enter คือปุ่มที่ผ่านหน้าแรกเข้าเว็บ
+  if (pathname === "/welcome" || pathname === "/enter") return supabaseResponse;
+
+  // เข้าเว็บทุกครั้งต้องเริ่มที่หน้าแรก : ยังไม่ได้ผ่านหน้าแรกในรอบนี้ (ไม่มีคุกกี้) ให้กลับไปหน้าแรก
+  if (!request.cookies.has(ENTRY_COOKIE)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/welcome";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
 
   if (!user && !isLoginPage) {
     const url = request.nextUrl.clone();
