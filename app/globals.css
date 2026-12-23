@@ -322,6 +322,9 @@
 
 @media print {
   .page-in, .card-in { animation: none; }
+  html, body { background: #fff !important; }
+  /* พิมพ์สีพื้นของเอกสารรายงานได้โดยไม่ต้องติ๊ก Background graphics */
+  .print-report, .print-report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 @media (prefers-reduced-motion: reduce) {
