@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, Download, Loader2, Printer } from "lucide-react";
+import { Download, Loader2, Printer } from "lucide-react";
+import IconTile from "@/components/ui/icon-tile";
+import { ReportIcon } from "@/components/ui/vams-icons";
 
 import { Branch, ValveWithBranch } from "@/types";
 import { EffectiveStatus, getEffectiveStatus } from "@/lib/valve-effective-status";
@@ -130,9 +132,7 @@ export default function ReportsView({ valves, branches }: Props) {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4.5 shadow-sm print:hidden sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
-            <BarChart3 className="h-4.5 w-4.5" strokeWidth={2.25} />
-          </span>
+          <IconTile icon={ReportIcon} tone="emerald" className="h-12 w-12 rounded-2xl" iconClassName="h-9 w-9" />
           <div>
             <h1 className="text-[15px] font-extrabold text-foreground">รายงานสรุปสถานะวาล์วรายสาขา</h1>
             <p className="text-[11px] text-muted-foreground">เขต 10 · ข้อมูล ณ วันที่ {generatedAt}</p>

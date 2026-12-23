@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapIcon, ChevronDown, Building2, MapPinned } from "lucide-react";
+import { ChevronDown, Building2, MapPinned } from "lucide-react";
+import IconTile from "@/components/ui/icon-tile";
+import { MapIcon as VamsMapIcon } from "@/components/ui/vams-icons";
 
 import ValveMapClient from "@/components/map/valve-map-client";
 import AddValveModal from "@/components/map/add-valve-modal";
@@ -31,9 +33,7 @@ export default function MapView({ valves, branches, focusValveId }: Props) {
       <div className="flex flex-col gap-3.5 rounded-xl border border-border bg-surface p-4.5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
-              <MapIcon className="h-4.5 w-4.5" strokeWidth={2.25} />
-            </span>
+            <IconTile icon={VamsMapIcon} tone="pink" className="h-12 w-12 rounded-2xl" iconClassName="h-9 w-9" />
             <div>
               <h1 className="text-[15px] font-extrabold text-foreground">
                 แผนที่จุดติดตั้งวาล์ว

@@ -1,5 +1,10 @@
-import { Gauge, CircleCheck, CircleX, Wrench } from "lucide-react";
+"use client";
 
+import { useEffect, useRef, useState } from "react";
+
+import IconTile, { type Tone } from "@/components/ui/icon-tile";
+import { ValveBrokenIcon, ValveIcon, ValveOffIcon, ValveOkIcon, type VamsIcon } from "@/components/ui/vams-icons";
+import { cn } from "@/lib/utils";
 import { ValveWithBranch } from "@/types";
 import { EffectiveStatus, getEffectiveStatus } from "@/lib/valve-effective-status";
 
@@ -21,43 +26,48 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
   const toggle = (value: EffectiveStatus) => onStatusChange(status === value ? "all" : value);
 
   return (
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <Card
         title="จำนวนวาล์ว"
-        value={String(total)}
-        sub="ทั้งหมดในเขต 10"
-        icon={Gauge}
-        color="primary"
+        value={total}
+        sub="ทั้งหมดในมุมมองนี้"
+        percent={total > 0 ? 100 : 0}
+        icon={ValveIcon}
+        tone="blue"
+        delay={0}
         active={status === "all"}
         onClick={() => onStatusChange("all")}
       />
-
       <Card
         title="ใช้งาน"
-        value={String(active)}
+        value={active}
         sub={`${pct(active)}% ของทั้งหมด`}
-        icon={CircleCheck}
-        color="success"
+        percent={pct(active)}
+        icon={ValveOkIcon}
+        tone="emerald"
+        delay={80}
         active={status === "ใช้งาน"}
         onClick={() => toggle("ใช้งาน")}
       />
-
       <Card
         title="ไม่ได้ใช้งาน"
-        value={String(inactive)}
+        value={inactive}
         sub={`${pct(inactive)}% ของทั้งหมด`}
-        icon={CircleX}
-        color="purple"
+        percent={pct(inactive)}
+        icon={ValveOffIcon}
+        tone="violet"
+        delay={160}
         active={status === "ไม่ได้ใช้งาน"}
         onClick={() => toggle("ไม่ได้ใช้งาน")}
       />
-
       <Card
         title="ชำรุด"
-        value={String(broken)}
+        value={broken}
         sub={`${pct(broken)}% ของทั้งหมด`}
-        icon={Wrench}
-        color="danger"
+        percent={pct(broken)}
+        icon={ValveBrokenIcon}
+        tone="red"
+        delay={240}
         active={status === "ชำรุด"}
         onClick={() => toggle("ชำรุด")}
       />
@@ -65,55 +75,95 @@ export default function DashboardCards({ valves, status, onStatusChange }: Props
   );
 }
 
-const COLOR_STYLES = {
-  primary: { text: "text-primary", badge: "bg-primary-subtle text-primary", blob: "bg-primary/7" },
-  success: { text: "text-success", badge: "bg-success-subtle text-success", blob: "bg-success/7" },
-  danger: { text: "text-danger", badge: "bg-danger-subtle text-danger", blob: "bg-danger/7" },
-  purple: { text: "text-purple", badge: "bg-purple-subtle text-purple", blob: "bg-purple/7" },
+/** ตัวเลขวิ่งขึ้นจากค่าเดิมไปค่าใหม่ (เครื่องที่ตั้งลดการเคลื่อนไหวจะแสดงค่าใหม่ทันที) */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+
+  useEffect(() => {
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+    const start = performance.now();
+    const base = from.current;
+    let frame = requestAnimationFrame(function step(now) {
+      const k = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+      from.current = Math.round(base + (target - base) * (1 - (1 - k) ** 3));
+      setShown(from.current);
+      if (k < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+
+  return shown;
+}
+
+const CARD_TONES = {
+  blue: "from-[#1d8be8] via-[#1560c8] to-[#0b327f]",
+  emerald: "from-[#12b886] via-[#0b8f68] to-[#05553f]",
+  violet: "from-[#8b6cf0] via-[#6b45d6] to-[#3d1f8f]",
+  red: "from-[#f0525f] via-[#d42a3c] to-[#8a1224]",
 } as const;
 
 function Card({
   title,
   value,
   sub,
-  icon: Icon,
-  color,
+  percent,
+  icon,
+  tone,
+  delay,
   active,
   onClick,
 }: {
   title: string;
-  value: string;
+  value: number;
   sub: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  color: keyof typeof COLOR_STYLES;
+  percent: number;
+  icon: VamsIcon;
+  tone: keyof typeof CARD_TONES & Tone;
+  delay: number;
   active: boolean;
   onClick: () => void;
 }) {
-  const s = COLOR_STYLES[color];
+  const shown = useCountUp(value);
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative overflow-hidden rounded-xl border bg-surface p-4.5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
-        active ? "border-primary ring-2 ring-primary-subtle" : "border-border"
-      }`}
+      aria-pressed={active}
+      style={{ animationDelay: `${delay}ms` }}
+      className={cn(
+        "card-in group relative overflow-hidden rounded-2xl bg-linear-to-br p-4 text-left text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-5",
+        CARD_TONES[tone],
+        active ? "ring-4 ring-[#ffc83d]" : "ring-1 ring-inset ring-white/25"
+      )}
     >
-      <div
-        className={`pointer-events-none absolute -right-5 -top-5 h-22.5 w-22.5 rounded-full ${s.blob}`}
-      />
+      {/* วงแหวนและคลื่นตกแต่ง */}
+      <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border-[14px] border-white/10" />
+      <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full">
+        <path d="M0 24C30 10 60 10 95 22S160 36 200 14V40H0Z" fill="#fff" opacity="0.12" />
+        <path d="M0 32C40 22 80 26 120 32S175 34 200 26V40H0Z" fill="#fff" opacity="0.12" />
+      </svg>
 
-      <span className={`absolute right-3.5 top-3.5 flex h-9.5 w-9.5 items-center justify-center rounded-lg ${s.badge}`}>
-        <Icon className="h-5 w-5" strokeWidth={2.25} />
+      <span className="relative flex items-start justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block text-xs font-bold tracking-wide text-white/85 sm:text-sm">{title}</span>
+          <span className="font-display mt-1 block text-4xl font-extrabold leading-none tabular-nums [text-shadow:0_2px_6px_rgb(0_0_0/0.3)] sm:text-5xl">
+            {shown}
+          </span>
+        </span>
+        <IconTile
+          icon={icon}
+          tone={tone}
+          className="h-12 w-12 rounded-2xl transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-6 group-hover:scale-110 sm:h-16 sm:w-16"
+          iconClassName="h-9 w-9 sm:h-12 sm:w-12"
+        />
       </span>
 
-      <div className="relative">
-        <div className="text-[11px] font-bold tracking-wide text-muted-foreground">{title}</div>
-        <div className={`font-display mt-1.5 text-[34px] font-extrabold leading-none ${s.text}`}>
-          {value}
-        </div>
-        <div className="mt-1.5 text-[11px] font-medium text-muted-foreground">{sub}</div>
-      </div>
+      <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-black/25">
+        <span className="block h-full rounded-full bg-linear-to-r from-white/70 to-white transition-[width] duration-700" style={{ width: `${percent}%` }} />
+      </span>
+      <span className="relative mt-1.5 block text-[11px] font-semibold text-white/85">{sub}</span>
     </button>
   );
 }

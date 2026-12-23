@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Building2, CalendarDays, Settings2, Plus } from "lucide-react";
+import { ArrowLeft, MapPin, Building2, CalendarDays, Plus } from "lucide-react";
+import IconTile from "@/components/ui/icon-tile";
+import { ValveIcon } from "@/components/ui/vams-icons";
 
 import { Branch, PMRecord, ValveWithBranch } from "@/types";
 import { cn } from "@/lib/utils";
@@ -48,9 +50,7 @@ export default function ValveInfoCard({ valve, pmRecords, branches }: Props) {
 
       <div className="rounded-xl border border-border bg-surface p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary sm:h-28 sm:w-28">
-            <Settings2 className="h-11 w-11" strokeWidth={1.75} />
-          </div>
+          <IconTile icon={ValveIcon} tone="blue" className="h-24 w-24 rounded-3xl sm:h-28 sm:w-28" iconClassName="h-16 w-16 sm:h-20 sm:w-20" />
 
           <div className="flex-1">
             <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">

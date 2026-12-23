@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import DashboardTitleBar from "@/components/dashboard/dashboard-title-bar";
 import DashboardCards from "@/components/dashboard/dashboard-cards";
-import TelegramJoinCard from "@/components/dashboard/telegram-join-card";
+import TelegramJoin from "@/components/dashboard/telegram-join";
 import ValveStatusChart from "@/components/charts/valve-status-chart";
 import ValvesByBranchChart from "@/components/charts/valves-by-branch-chart";
 import ValveExplorer from "@/components/valves/valve-explorer";
@@ -29,9 +29,12 @@ export default function DashboardView({ valves, branches, telegramJoin }: Props)
 
   return (
     <div className="flex flex-col gap-6">
-      {telegramJoin && <TelegramJoinCard label={telegramJoin.label} link={telegramJoin.link} />}
-
-      <DashboardTitleBar branches={branches} value={branchId} onChange={setBranchId} />
+      <DashboardTitleBar
+        branches={branches}
+        value={branchId}
+        onChange={setBranchId}
+        action={telegramJoin && <TelegramJoin label={telegramJoin.label} link={telegramJoin.link} />}
+      />
 
       <DashboardCards valves={branchValves} status={status} onStatusChange={setStatus} />
 

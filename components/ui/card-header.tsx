@@ -1,32 +1,25 @@
-import { cn } from "@/lib/utils";
+import IconTile, { type Tone } from "@/components/ui/icon-tile";
 
-const COLOR_STYLES = {
-  primary: "bg-primary-subtle text-primary",
-  success: "bg-success-subtle text-success",
-  danger: "bg-danger-subtle text-danger",
-  warning: "bg-warning-subtle text-warning",
-  purple: "bg-purple-subtle text-purple",
-} as const;
+const COLOR_TONES = {
+  primary: "blue",
+  success: "emerald",
+  danger: "red",
+  warning: "amber",
+  purple: "violet",
+} as const satisfies Record<string, Tone>;
 
 type Props = {
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  color?: keyof typeof COLOR_STYLES;
+  color?: keyof typeof COLOR_TONES;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
 };
 
-export default function CardHeader({ icon: Icon, color = "primary", title, subtitle, action }: Props) {
+export default function CardHeader({ icon, color = "primary", title, subtitle, action }: Props) {
   return (
-    <div className="flex items-center gap-3 border-b border-border px-4.5 py-4">
-      <span
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-          COLOR_STYLES[color]
-        )}
-      >
-        <Icon className="h-4.5 w-4.5" strokeWidth={2.25} />
-      </span>
+    <div className="relative flex items-center gap-3 border-b border-border px-4.5 py-3.5 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-linear-to-r before:from-[#0b6fcc] before:via-[#22d3ee] before:to-[#ffc83d]">
+      <IconTile icon={icon} tone={COLOR_TONES[color]} iconClassName="h-5 w-5" />
 
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-extrabold text-foreground">{title}</h3>

@@ -3,77 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Map,
-  ClipboardList,
-  History,
-  BarChart3,
-  Settings,
-  Building2,
-  BookOpen,
-  ListChecks,
-} from "lucide-react";
+import { Building2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { isSuperAdmin } from "@/lib/auth";
 import { Profile } from "@/types";
-
-const RESERVED_SUBROUTES = [
-  "/valves/map",
-  "/valves/pm",
-  "/valves/history",
-  "/valves/reports",
-  "/valves/manual",
-  "/valves/activity",
-];
-
-type NavItem = {
-  label: string;
-  href: string | null;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  disabledBadge?: string;
-};
-
-type NavSection = {
-  label: string;
-  items: NavItem[];
-};
-
-function getSections(canManageSettings: boolean): NavSection[] {
-  return [
-    {
-      label: "เมนูหลัก",
-      items: [
-        { label: "แดชบอร์ด", href: "/valves", icon: LayoutDashboard },
-        { label: "แผนที่จุดติดตั้ง", href: "/valves/map", icon: Map },
-      ],
-    },
-    {
-      label: "รายงาน & ติดตาม",
-      items: [
-        { label: "บันทึกซ่อมบำรุง (PM)", href: "/valves/pm", icon: ClipboardList },
-        { label: "ประวัติการบำรุงรักษา", href: "/valves/history", icon: History },
-        { label: "รายงาน", href: "/valves/reports", icon: BarChart3 },
-        ...(canManageSettings
-          ? [{ label: "ติดตามการอัปเดตสาขา", href: "/valves/activity", icon: ListChecks }]
-          : []),
-      ],
-    },
-    {
-      label: "ระบบ",
-      items: [
-        { label: "คู่มือการใช้งาน", href: "/valves/manual", icon: BookOpen },
-        {
-          label: "ตั้งค่า",
-          href: canManageSettings ? "/valves/settings" : null,
-          icon: Settings,
-          disabledBadge: "สำหรับผู้ดูแลระบบ",
-        },
-      ],
-    },
-  ];
-}
+import IconTile, { TONES } from "@/components/ui/icon-tile";
+import { findMenuItem, MENU_SECTIONS } from "./menu";
 
 type Props = {
   open?: boolean;
@@ -83,114 +19,116 @@ type Props = {
 
 export default function Sidebar({ open = false, onClose, profile }: Props) {
   const pathname = usePathname();
-  const sections = getSections(isSuperAdmin(profile?.employee_code));
+  const admin = isSuperAdmin(profile?.employee_code);
+  // หน้ารายละเอียดวาล์ว (/valves/<id>) ให้เมนูแดชบอร์ดสว่างอยู่
+  const activeHref = findMenuItem(pathname)?.href ?? (pathname.startsWith("/valves/") ? "/valves" : null);
 
   return (
     <>
-      {open && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
-          onClick={onClose}
-        />
-      )}
+      {open && <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden" onClick={onClose} />}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-67 shrink-0 flex-col border-r border-border bg-surface shadow-lg transition-transform duration-300 print:hidden md:sticky md:top-0 md:z-0 md:h-screen md:translate-x-0 md:shadow-none",
+          "fixed inset-y-0 left-0 z-50 flex w-67 shrink-0 flex-col overflow-hidden bg-linear-to-b from-[#02103a] via-[#072f76] to-[#0a5fae] text-white shadow-2xl transition-transform duration-300 print:hidden md:sticky md:top-0 md:z-0 md:h-screen md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex items-center gap-3 border-b border-border px-4 py-4.5">
-          <Image
-            src="/pwa-logo.jpg"
-            alt="VAMS"
-            width={42}
-            height={42}
-            className="shrink-0 rounded-lg"
-            priority
-          />
-          <div className="min-w-0">
-            <div className="truncate text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-              การประปาส่วนภูมิภาค เขต 10
-            </div>
-            <div className="text-[14px] font-extrabold leading-tight tracking-tight text-primary">
-              VAMS
-            </div>
-            <div className="truncate text-[9px] leading-tight text-muted-foreground">
-              Valve Alert &amp; Maintenance System
-            </div>
-          </div>
-        </div>
+        {/* แสงตกแต่ง */}
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
 
-        <nav className="flex-1 overflow-y-auto pb-2">
-          {sections.map((section) => (
-            <div key={section.label} className="px-2.5 pt-2.5">
-              <div className="px-2 pb-1.5 text-[9.5px] font-extrabold uppercase tracking-widest text-muted-foreground">
-                {section.label}
-              </div>
+        <Link href="/valves" onClick={onClose} className="relative flex shrink-0 flex-col items-center px-4 pb-3 pt-5 short:flex-row short:gap-3 short:pb-2 short:pt-2.5">
+          <span className="relative block">
+            <span aria-hidden className="absolute -inset-3 rounded-full bg-cyan-300/40 blur-xl" />
+            <span aria-hidden className="hero-spin absolute -inset-1.5 rounded-full border-2 border-dashed border-cyan-200/80" />
+            <Image src="/pwa-logo.jpg" alt="VAMS" width={192} height={192} priority className="relative h-24 w-24 rounded-full ring-2 ring-white/80 short:h-12 short:w-12" />
+          </span>
+          <span className="mt-3 text-center short:mt-0 short:text-left">
+            <span className="block text-lg font-extrabold leading-none tracking-[0.3em] text-white [text-shadow:0_0_18px_rgb(56_200_255/0.8)]">VAMS</span>
+            <span className="mt-1.5 block text-[10.5px] font-semibold tracking-wide text-sky-200/80">การประปาส่วนภูมิภาค เขต 10</span>
+          </span>
+        </Link>
 
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === "/valves"
-                    ? pathname === "/valves" ||
-                      (pathname.startsWith("/valves/") &&
-                        !RESERVED_SUBROUTES.some((route) => pathname.startsWith(route)))
-                    : item.href !== null && pathname.startsWith(item.href);
+        <div className="relative mx-5 h-px bg-linear-to-r from-transparent via-[#ffc83d]/70 to-transparent" />
 
-                if (!item.href) {
+        <nav className="relative min-h-0 flex-1 overflow-y-auto px-3.5 py-2">
+          {MENU_SECTIONS.map((section) => (
+            <div key={section.label} className="pt-2">
+              <div className="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-white/40">{section.label}</div>
+
+              {section.items
+                .filter((item) => admin || !item.adminOnly || item.lockedBadge)
+                .map((item) => {
+                  if (item.adminOnly && !admin) {
+                    return (
+                      <div key={item.href} className="mb-1 flex items-center gap-2.5 rounded-2xl px-2 py-1.5 text-[13.5px] font-medium text-white/40 short:py-1">
+                        <span className="flex w-11 shrink-0 justify-center">
+                          <IconTile icon={item.icon} tone={item.tone} className="h-10 w-10 rounded-xl opacity-40 grayscale" iconClassName="h-7 w-7" />
+                        </span>
+                        <span className="min-w-0 flex-1">{item.label}</span>
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold text-white/60">{item.lockedBadge}</span>
+                      </div>
+                    );
+                  }
+                  const active = item.href === activeHref;
                   return (
-                    <div
-                      key={item.label}
-                      className="mb-px flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-[13.5px] font-medium text-muted-foreground/50"
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative isolate mb-1 flex items-center gap-2.5 rounded-2xl px-2 py-1.5 transition-all duration-300 short:py-1",
+                        active
+                          ? "bg-white text-[14px] font-extrabold text-[#072f76] shadow-[0_12px_28px_-10px_rgb(0_0_0/0.65)]"
+                          : "text-[13.5px] font-medium text-white/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white"
+                      )}
                     >
-                      <Icon className="h-4.25 w-4.25 shrink-0" strokeWidth={2} />
-                      <span className="flex-1">{item.label}</span>
-                      <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[9.5px] font-bold text-muted-foreground">
-                        {item.disabledBadge ?? "เร็วๆ นี้"}
+                      {active && (
+                        <>
+                          <span className="absolute -left-3.5 top-1/2 h-2/3 w-1 -translate-y-1/2 rounded-r-full bg-[#ffc83d] shadow-[0_0_12px_2px_rgb(255_200_61/0.7)]" />
+                          {/* แสงกวาดผ่านเมนูที่เลือก */}
+                          <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl">
+                            <span className="menu-shine absolute inset-y-0 w-1/3 bg-linear-to-r from-transparent via-sky-200/70 to-transparent" />
+                          </span>
+                        </>
+                      )}
+                      <span className="relative flex w-11 shrink-0 justify-center">
+                        {active && <span aria-hidden className={cn("absolute -inset-1 rounded-2xl bg-linear-to-br opacity-55 blur-md motion-safe:animate-pulse", TONES[item.tone])} />}
+                        <IconTile
+                          icon={item.icon}
+                          tone={item.tone}
+                          className={cn(
+                            "transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]",
+                            active ? "h-11 w-11 rounded-2xl" : "h-10 w-10 rounded-xl group-hover:-rotate-6 group-hover:scale-110"
+                          )}
+                          iconClassName={active ? "menu-float h-8 w-8" : "h-7 w-7"}
+                        />
                       </span>
-                    </div>
+                      <span className="min-w-0 leading-snug">{item.label}</span>
+                    </Link>
                   );
-                }
-
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={onClose}
-                    className={cn(
-                      "relative mb-px flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-[13.5px] font-medium transition-colors",
-                      active
-                        ? "bg-primary-subtle text-primary"
-                        : "text-foreground/70 hover:bg-surface-muted hover:text-foreground"
-                    )}
-                  >
-                    {active && (
-                      <span className="absolute left-0 top-1/2 h-3/5 w-0.75 -translate-y-1/2 rounded-r-[3px] bg-primary" />
-                    )}
-                    <Icon className="h-4.25 w-4.25 shrink-0" strokeWidth={2.25} />
-                    {item.label}
-                  </Link>
-                );
-              })}
+                })}
             </div>
           ))}
         </nav>
 
-        <div className="border-t border-border p-3.5">
-          <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface-muted px-3 py-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary-hover text-white">
+        {/* คลื่นน้ำเหนือป้ายสาขา */}
+        <svg aria-hidden viewBox="0 0 268 56" preserveAspectRatio="none" className="relative -mb-2 h-10 w-full shrink-0 text-cyan-200 short:hidden">
+          <path d="M0 30C34 16 62 16 96 28S162 46 196 32 246 14 268 22V56H0Z" fill="currentColor" opacity="0.14" />
+          <path d="M0 40C40 28 72 34 108 42S178 52 214 40 252 32 268 36V56H0Z" fill="currentColor" opacity="0.16" />
+        </svg>
+
+        <div className="relative shrink-0 p-4 pt-2 short:px-3 short:pb-2">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/10 px-3 py-2.5 short:py-1.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-sky-300 to-sky-600 text-white">
               <Building2 className="h-4 w-4" strokeWidth={2.25} />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-foreground">
-                {profile?.role === "region_admin"
-                  ? "การประปาส่วนภูมิภาค เขต 10"
-                  : (profile?.branch?.name ?? "การประปาส่วนภูมิภาค")}
+              <div className="truncate text-xs font-bold text-white">
+                {profile?.role === "region_admin" ? "การประปาส่วนภูมิภาค เขต 10" : (profile?.branch?.name ?? "การประปาส่วนภูมิภาค")}
               </div>
-              <div className="truncate text-[10px] text-muted-foreground">
-                {profile?.role === "region_admin" ? "ภาพรวมทุกสาขา" : "เขต 10"}
-              </div>
+              <div className="truncate text-[10px] text-white/60">{profile?.role === "region_admin" ? "ภาพรวมทุกสาขา" : "เขต 10"}</div>
             </div>
           </div>
         </div>

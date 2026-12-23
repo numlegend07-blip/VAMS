@@ -9,6 +9,8 @@ import NotificationBell from "./notification-bell";
 import { clearEntryCookie } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { Profile } from "@/types";
+import IconTile from "@/components/ui/icon-tile";
+import { findMenuItem, VALVE_DETAIL } from "./menu";
 import { DueValve } from "@/lib/data/pm-history";
 
 const TITLES: Record<string, string> = {
@@ -42,11 +44,9 @@ export default function Navbar({ onMenuClick, profile, dueValves }: Props) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const title =
-    TITLES[pathname] ??
-    (pathname.startsWith("/valves/") && !RESERVED_SUBROUTES.some((route) => pathname.startsWith(route))
-      ? "รายละเอียดวาล์ว"
-      : "VAMS");
+  const isDetail = pathname.startsWith("/valves/") && !RESERVED_SUBROUTES.some((route) => pathname.startsWith(route));
+  const title = TITLES[pathname] ?? (isDetail ? "รายละเอียดวาล์ว" : "VAMS");
+  const page = findMenuItem(pathname) ?? VALVE_DETAIL;
 
   async function handleLogout() {
     const supabase = createClient();
@@ -57,7 +57,7 @@ export default function Navbar({ onMenuClick, profile, dueValves }: Props) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface px-4 print:hidden md:px-5">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-surface px-4 shadow-sm after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-linear-to-r after:from-[#0b6fcc] after:via-[#22d3ee] after:to-[#ffc83d] print:hidden md:px-5">
       <button
         type="button"
         onClick={onMenuClick}
@@ -67,10 +67,13 @@ export default function Navbar({ onMenuClick, profile, dueValves }: Props) {
         <Menu className="h-4.5 w-4.5" strokeWidth={2.25} />
       </button>
 
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-extrabold text-foreground">{title}</div>
-        <div className="truncate text-[11px] text-muted-foreground">
-          VAMS — ระบบบริหารจัดการ Control Valve การประปาส่วนภูมิภาค เขต 10
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <IconTile icon={page.icon} tone={page.tone} className="hidden h-11 w-11 rounded-2xl sm:flex" iconClassName="h-8 w-8" />
+        <div className="min-w-0">
+          <div className="truncate text-base font-extrabold leading-tight text-foreground">{title}</div>
+          <div className="truncate text-[11px] text-muted-foreground">
+            VAMS — ระบบบริหารจัดการ Control Valve การประปาส่วนภูมิภาค เขต 10
+          </div>
         </div>
       </div>
 
