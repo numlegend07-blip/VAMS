@@ -52,6 +52,14 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // ยังใช้รหัสผ่านตั้งต้น (รหัสพนักงาน ซึ่งคนอื่นรู้ได้) : ต้องตั้งรหัสใหม่ก่อนใช้งาน
+  if (user && user.app_metadata?.password_changed !== true && pathname !== "/change-password") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/change-password";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   if (user && isLoginPage) {
     const url = request.nextUrl.clone();
     url.pathname = "/valves";

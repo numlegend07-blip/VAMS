@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Menu, RotateCw, UserRound, LogOut } from "lucide-react";
+import { Menu, RotateCw, UserRound, LogOut, KeyRound } from "lucide-react";
 
 import ThemeToggle from "./theme-toggle";
 import Clock from "./clock";
@@ -105,6 +106,15 @@ export default function Navbar({ onMenuClick, profile, dueValves }: Props) {
               {profile?.role === "region_admin" ? "เขต 10" : profile?.branch?.name ?? "-"}
             </div>
           </div>
+
+          <Link
+            href="/change-password"
+            title="เปลี่ยนรหัสผ่าน"
+            aria-label="เปลี่ยนรหัสผ่าน"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary-subtle hover:text-primary"
+          >
+            <KeyRound className="h-3.75 w-3.75" strokeWidth={2.25} />
+          </Link>
 
           <button
             type="button"
